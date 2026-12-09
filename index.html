@@ -443,7 +443,16 @@ function gallery(id,events){
    el.innerHTML=`<div class="reel-media"><video poster="${asset.poster}" preload="none" autoplay muted loop playsinline aria-label="${events?'Vídeo de evento':'Reel'} ${i+1}"></video><span class="reel-badge">${events?'EVENTO':'REELS'}</span><span class="reel-error" role="status" hidden>Não foi possível reproduzir este vídeo.</span></div>`;
    const video=el.querySelector('video'),error=el.querySelector('.reel-error');
    video.defaultMuted=true;video.muted=true;video.volume=0;
-   el._startVideo=()=>{try{error.hidden=true;if(!video.getAttribute('src'))video.src=sourceFor(asset);video.play().catch(err=>{if(err.name!=='AbortError'&&err.name!=='NotAllowedError')error.hidden=false;});}catch(err){error.hidden=false;}};
+   if(asset.video==='assets/eventos/musica.mp4'){
+    video.preload='auto';
+    video.setAttribute('muted','');
+    video.setAttribute('playsinline','');
+    const retrySpiral=()=>{if(!visible||document.hidden||!el.classList.contains('is-active'))return;video.muted=true;video.play().catch(()=>{});};
+    video.addEventListener('canplay',retrySpiral);
+    video.addEventListener('loadeddata',retrySpiral);
+    video.addEventListener('stalled',()=>{if(visible&&el.classList.contains('is-active'))setTimeout(retrySpiral,350);});
+   }
+   el._startVideo=()=>{try{error.hidden=true;if(!video.getAttribute('src')){video.src=sourceFor(asset);if(asset.video==='assets/eventos/musica.mp4')video.load();}if(asset.video==='assets/eventos/musica.mp4')video.muted=true;video.play().catch(err=>{if(err.name!=='AbortError'&&err.name!=='NotAllowedError')error.hidden=false;});}catch(err){error.hidden=false;}};
    video.addEventListener('error',()=>{if(video.getAttribute('src'))error.hidden=false;});
   }
   el.onclick=()=>{if(drag)return;if(current!==i){current=i;render();schedule();}};
